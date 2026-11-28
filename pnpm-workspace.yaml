@@ -5,3 +5,4 @@ packages:
   - 'notification-service'
   - 'api-gateway'
   - 'search-service'
+  - 'admin-service'

@@ -144,3 +144,4 @@ vite.config.ts.timestamp-*
 
 # the app uses commonjs syntax so we can ignore the generated prisma client as it is not used directly in the codebase
 # user-service/generated/prisma
+# admin-service/generated/prisma

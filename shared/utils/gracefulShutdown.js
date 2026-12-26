@@ -73,6 +73,28 @@ function closeHttpServer(server, logger, graceMs = 10000) {
   });
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Step 0 of every shutdown: make `/readyz` return 503, then give the load balancer
+ * time to notice. The LB only probes every few seconds; if we closed the server
+ * immediately, requests are already routed to us during that window would hit a
+ * closed door and the user would get a 502.
+ *
+ * @param {() => void} markShuttingdown flips the flag that `/readyz` reads
+ * @param {number} delayMs the load balancer health-check interval
+ */
+function readinessDrainStep(markShuttingDown, delayMs) {
+  return {
+    name: 'stop advertising readiness',
+    fn: async () => {
+      markShuttingDown();
+
+      if (delayMs > 0) await sleep(delayMs);
+    },
+  };
+}
+
 /**
  * @param {object} opts
  * @param {object} opts.logger
@@ -129,4 +151,6 @@ function installGracefulShutdown({ logger, steps, timeoutMs = 30000 }) {
 module.exports = {
   installGracefulShutdown,
   closeHttpServer,
+  sleep,
+  readinessDrainStep,
 };
